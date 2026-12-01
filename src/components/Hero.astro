@@ -14,12 +14,18 @@ import makeupEdit1 from "../assets/makeup/makeup_edit1.png";
         >
             <!-- Left Editorial Text Content -->
             <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-espresso leading-tight sm:leading-tight">
+                <h1
+                    data-motion="enter"
+                    class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-espresso leading-tight sm:leading-tight">
                     Abadikan Keindahan <br />
-                    <span class="italic text-gold font-normal">Dalam Kesederhanaan</span>
+                    <span class="italic text-gold font-normal">
+                        Dalam Kesederhanaan
+                    </span>
                 </h1>
 
                 <p
+                    data-motion="enter"
+                    data-motion-order="1"
                     class="text-sm sm:text-base text-muted-brown max-w-xl mx-auto lg:mx-0 leading-relaxed"
                 >
                     Jasa Makeup Artist (MUA) di Citra Raya, Tangerang untuk
@@ -30,6 +36,8 @@ import makeupEdit1 from "../assets/makeup/makeup_edit1.png";
 
                 <!-- CTAs -->
                 <div
+                    data-motion="enter"
+                    data-motion-order="2"
                     class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2"
                 >
                     <a
@@ -50,6 +58,8 @@ import makeupEdit1 from "../assets/makeup/makeup_edit1.png";
 
                 <!-- Highlight Badges -->
                 <div
+                    data-motion="enter"
+                    data-motion-order="3"
                     class="grid grid-cols-3 gap-3 pt-6 max-w-lg mx-auto lg:mx-0 border-t border-warm-nude"
                 >
                     <div class="text-center lg:text-left">
@@ -86,7 +96,11 @@ import makeupEdit1 from "../assets/makeup/makeup_edit1.png";
             </div>
 
             <!-- Right Visual 3D Flip Card Frame -->
-            <div class="lg:col-span-5 flex justify-center relative select-none">
+            <div
+                data-motion="enter"
+                data-motion-order="2"
+                class="lg:col-span-5 flex justify-center relative select-none"
+            >
                 <!-- 3D Perspective Flip Card -->
                 <div
                     id="hero-flip-card"

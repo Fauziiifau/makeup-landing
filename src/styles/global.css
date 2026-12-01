@@ -118,3 +118,125 @@ body {
 .wa-pulse {
     animation: pulse-ring 2s infinite;
 }
+
+
+/* ========================================
+   AULIAAS_MAKEUP
+   MOTION DESIGN SYSTEM — PHASE 1
+======================================== */
+
+:root {
+    /* Easing */
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Duration */
+    --motion-fast: 180ms;
+    --motion-normal: 280ms;
+    --motion-medium: 550ms;
+    --motion-slow: 850ms;
+    --motion-cinematic: 1050ms;
+
+    /* Distance */
+    --motion-distance-sm: 8px;
+    --motion-distance-md: 16px;
+    --motion-distance-lg: 24px;
+
+    /* Stagger */
+    --motion-stagger: 80ms;
+}
+
+/* ========================================
+   ENTRANCE KEYFRAMES
+======================================== */
+
+@keyframes motion-enter {
+    from {
+        opacity: 0.75;
+        translate: 0 var(--motion-distance-md);
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes motion-navbar {
+    from {
+        opacity: 0.85;
+        translate: 0 -8px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* ========================================
+   ENTRANCE PRESETS
+======================================== */
+
+[data-motion="enter"] {
+    animation: motion-enter
+        var(--motion-slow)
+        var(--motion-ease)
+        backwards;
+
+    animation-delay: var(--motion-delay, 0ms);
+}
+
+[data-motion="nav"] {
+    animation: motion-navbar
+        var(--motion-medium)
+        var(--motion-ease)
+        backwards;
+}
+
+/* ========================================
+   STAGGER PRESETS
+======================================== */
+
+[data-motion-order="1"] {
+    --motion-delay: 80ms;
+}
+
+[data-motion-order="2"] {
+    --motion-delay: 160ms;
+}
+
+[data-motion-order="3"] {
+    --motion-delay: 240ms;
+}
+
+[data-motion-order="4"] {
+    --motion-delay: 320ms;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    [data-motion="enter"],
+    [data-motion="nav"],
+    [data-motion="reveal"] {
+        animation: none !important;
+        opacity: 1 !important;
+        translate: none !important;
+        transform: none !important;
+    }
+
+    .wa-pulse,
+    #hero-flip-card .animate-bounce {
+        animation: none !important;
+    }
+
+    #hero-flip-inner {
+        transition-duration: 0ms !important;
+    }
+}
