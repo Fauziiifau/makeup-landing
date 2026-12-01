@@ -119,14 +119,202 @@ function closeModal(id: string) {
     document.getElementById(id)?.classList.replace('flex', 'hidden');
 }
 
-// Lightbox
-window.addEventListener('openLightbox', ((e: CustomEvent) => {
-    const { img, title } = e.detail;
-    (document.getElementById('lightbox-img') as HTMLImageElement).src = img;
-    document.getElementById('lightbox-caption')!.textContent = title;
-    openModal('lightbox-modal');
-}) as EventListener);
-document.getElementById('close-lightbox-btn')?.addEventListener('click', () => closeModal('lightbox-modal'));
+// ──────────────────────────────────────────
+// Premium Animated Lightbox
+// ──────────────────────────────────────────
+
+const lightbox =
+    document.querySelector<HTMLDialogElement>(
+        "#lightbox-modal"
+    );
+
+const lightboxImage =
+    document.querySelector<HTMLImageElement>(
+        "#lightbox-img"
+    );
+
+const lightboxCaption =
+    document.getElementById("lightbox-caption");
+
+const lightboxCloseButton =
+    document.getElementById("close-lightbox-btn");
+
+const lightboxMotionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+let lightboxAnimation: Animation | undefined;
+let lightboxClosing = false;
+
+let previousLightboxFocus: HTMLElement | null = null;
+
+let previousBodyOverflow = "";
+
+function showLightbox(img: string, title: string) {
+    if (
+        !lightbox ||
+        !lightboxImage ||
+        !lightboxCaption
+    ) {
+        return;
+    }
+
+    lightboxAnimation?.cancel();
+
+    lightboxClosing = false;
+
+    lightboxImage.src = img;
+    lightboxImage.alt = title;
+
+    lightboxCaption.textContent = title;
+
+    if (!lightbox.open) {
+        previousLightboxFocus =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+
+        previousBodyOverflow =
+            document.body.style.overflow;
+
+        lightbox.showModal();
+
+        document.body.style.overflow = "hidden";
+    }
+
+    lightboxCloseButton?.focus({
+        preventScroll: true,
+    });
+
+    if (lightboxMotionPreference.matches) return;
+
+    if (typeof lightbox.animate !== "function") return;
+
+    lightboxAnimation = lightbox.animate(
+        [
+            {
+                opacity: 0,
+                transform: "translateY(12px) scale(0.97)",
+            },
+            {
+                opacity: 1,
+                transform: "translateY(0) scale(1)",
+            },
+        ],
+        {
+            duration: 280,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        }
+    );
+}
+
+function closeLightbox() {
+    if (
+        !lightbox ||
+        !lightbox.open ||
+        lightboxClosing
+    ) {
+        return;
+    }
+
+    lightboxClosing = true;
+
+    lightboxAnimation?.cancel();
+
+    if (
+        lightboxMotionPreference.matches ||
+        typeof lightbox.animate !== "function"
+    ) {
+        lightbox.close();
+        return;
+    }
+
+    const animation = lightbox.animate(
+        [
+            {
+                opacity: 1,
+                transform: "translateY(0) scale(1)",
+            },
+            {
+                opacity: 0,
+                transform: "translateY(6px) scale(0.985)",
+            },
+        ],
+        {
+            duration: 200,
+            easing: "ease-in",
+            fill: "forwards",
+        }
+    );
+
+    lightboxAnimation = animation;
+
+    animation.onfinish = () => {
+        lightbox.close();
+        animation.cancel();
+    };
+}
+
+// Menerima event dari Portfolio.astro.
+window.addEventListener("openLightbox", event => {
+    const { img, title } = (
+        event as CustomEvent<{
+            img: string;
+            title: string;
+        }>
+    ).detail;
+
+    showLightbox(img, title);
+});
+
+// Close button.
+lightboxCloseButton?.addEventListener(
+    "click",
+    closeLightbox
+);
+
+// Tutup ketika klik area backdrop.
+lightbox?.addEventListener("click", event => {
+    if (event.target === lightbox) {
+        closeLightbox();
+    }
+});
+
+// Escape key dengan exit animation.
+lightbox?.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeLightbox();
+});
+
+// Pulihkan scroll dan fokus setelah modal ditutup.
+lightbox?.addEventListener("close", () => {
+    lightboxAnimation?.cancel();
+
+    lightboxClosing = false;
+
+    document.body.style.overflow =
+        previousBodyOverflow;
+
+    previousLightboxFocus?.focus({
+        preventScroll: true,
+    });
+
+    previousLightboxFocus = null;
+});
+
+// Reduced motion.
+lightboxMotionPreference.addEventListener(
+    "change",
+    () => {
+        if (!lightboxMotionPreference.matches) return;
+
+        lightboxAnimation?.cancel();
+
+        if (lightboxClosing && lightbox?.open) {
+            lightbox.close();
+        }
+    }
+);
 
 // Review Modal
 window.addEventListener('openReviewModal', () => openModal('review-modal'));
@@ -160,10 +348,19 @@ document.getElementById('close-calc-btn')?.addEventListener('click', () => close
 document.getElementById('close-edit-btn')?.addEventListener('click', () => closeModal('edit-modal'));
 
 // Close modals on backdrop click
-['lightbox-modal', 'review-modal', 'admin-login-modal', 'admin-dashboard-modal', 'calc-modal', 'edit-modal'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeModal(id);
-    });
+[
+    "review-modal",
+    "admin-login-modal",
+    "admin-dashboard-modal",
+    "calc-modal",
+    "edit-modal"
+].forEach(id => {
+    document.getElementById(id)
+        ?.addEventListener("click", e => {
+            if (e.target === e.currentTarget) {
+                closeModal(id);
+            }
+        });
 });
 
 // ──────────────────────────────────────────

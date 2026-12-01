@@ -35,67 +35,116 @@ export function shouldReduceMotion() {
   return motionPreference.matches;
 }
 
-export function reveal(element: HTMLElement) {
-  if (shouldReduceMotion()) return;
 
-  return animate(
-    element,
-    {
-      opacity: [0, 1],
-      y: [MOTION.distance.medium, 0],
-    },
-    {
-      duration: MOTION.duration.medium,
-      ease: MOTION.ease,
-    }
-  );
+export function reveal(element: HTMLElement) {
+    if (shouldReduceMotion()) return;
+
+    const order = Number(
+        element.dataset.motionOrder || 0
+    );
+
+    const safeOrder = Number.isFinite(order)
+        ? Math.min(Math.max(order, 0), 4)
+        : 0;
+
+    // Stagger hanya pada layar desktop.
+    const isDesktop = window.matchMedia(
+        "(min-width: 768px)"
+    ).matches;
+
+    const delay = isDesktop
+        ? safeOrder * MOTION.stagger
+        : 0;
+
+    return animate(
+        element,
+        {
+            opacity: [0.75, 1],
+            y: [MOTION.distance.medium, 0],
+        },
+        {
+            duration: MOTION.duration.medium,
+            delay,
+            ease: MOTION.ease,
+        }
+    );
+}
+
+export function revealGallery(element: HTMLElement) {
+    if (shouldReduceMotion()) return;
+
+    return animate(
+        element,
+        {
+            opacity: [0.8, 1],
+
+            clipPath: [
+                "inset(0 0 12% 0)",
+                "inset(0 0 0% 0)",
+            ],
+        },
+        {
+            duration: MOTION.duration.slow,
+            ease: MOTION.ease,
+        }
+    );
 }
 
 const registered = new WeakSet<HTMLElement>();
 
+
 export function initScrollReveal(
-  root: ParentNode = document
+    root: ParentNode = document
 ) {
-  if (shouldReduceMotion()) return;
+    if (shouldReduceMotion()) return;
 
-  if (!("IntersectionObserver" in window)) return;
+    if (!("IntersectionObserver" in window)) return;
 
-  const elements =
-    root.querySelectorAll<HTMLElement>(
-      '[data-motion="reveal"]'
+    const elements = root.querySelectorAll<HTMLElement>(
+        '[data-motion="reveal"], [data-motion="gallery"]'
     );
 
-  elements.forEach((element) => {
-    if (registered.has(element)) return;
+    elements.forEach((element) => {
+        if (registered.has(element)) return;
 
-    registered.add(element);
+        // Abaikan elemen yang tidak memiliki layout.
+        if (!element.getClientRects().length) return;
 
-    if (
-      element.getBoundingClientRect().top <
-      window.innerHeight
-    ) {
-      return;
-    }
+        registered.add(element);
 
-    inView(
-      element,
-      () => {
-        if (shouldReduceMotion()) return;
-
+        // Hindari animasi ulang pada konten yang sudah terlihat.
         if (
-          element.getBoundingClientRect().top <
-          window.innerHeight
+            element.getBoundingClientRect().top <
+            window.innerHeight
         ) {
-          return;
+            return;
         }
 
-        reveal(element);
-      },
-      {
-        margin: "0px 0px 64px 0px",
-      }
-    );
-  });
+        inView(
+            element,
+            () => {
+                if (shouldReduceMotion()) return;
+
+                if (
+                    element.getBoundingClientRect().top <
+                    window.innerHeight
+                ) {
+                    return;
+                }
+
+                const preset = element.dataset.motion;
+
+                if (preset === "gallery") {
+                    revealGallery(element);
+                } else {
+                    reveal(element);
+                }
+            },
+            {
+                margin: "0px 0px 160px 0px",
+            }
+        );
+    });
 }
 
 function initMotion() {

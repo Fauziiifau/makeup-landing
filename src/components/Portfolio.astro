@@ -120,19 +120,23 @@ const portfolioItems = [
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="portfolio-grid">
             {portfolioItems.map(item => (
                 <div
-                    class="port-item group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-md cursor-pointer"
+                    class="port-item group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-md cursor-pointer focus-visible:ring-2 focus-visible:ring-gold"
                     data-category={item.category}
                     data-img={item.img}
                     data-title={item.title}
+                    role="button"
+                    tabindex="0"
+                    aria-label={`Lihat foto ${item.title}`}
                 >
                     <img
+                        data-motion="gallery"
                         src={item.img}
                         alt={item.alt}
                         loading="lazy"
                         decoding="async"
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 motion-reduce:transition-none motion-reduce:transform-none"
                     />
-                    <div class="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-6 flex flex-col justify-end text-white">
+                    <div class="port-caption absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 p-6 flex flex-col justify-end text-white">
                         <span class="text-[10px] uppercase font-bold text-blush tracking-wider">{item.cat_label}</span>
                         <h3 class="font-serif text-lg font-bold">{item.title}</h3>
                         <p class="text-xs text-cream/90">{item.desc}</p>
@@ -173,8 +177,21 @@ const portfolioItems = [
     </div>
 </section>
 
+<style>
+    @media (hover: none) {
+        .port-caption {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .port-caption {
+            transition: none;
+        }
+    }
+</style>
+
 <script>
-    // Filter foto dan video pada satu section portfolio
     const tabs = document.querySelectorAll<HTMLButtonElement>('#portfolio .port-tab');
     const items = document.querySelectorAll<HTMLElement>('#portfolio .port-item');
     const photoGrid = document.getElementById('portfolio-grid');
@@ -182,32 +199,222 @@ const portfolioItems = [
     const inactiveTabClass = 'port-tab px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all bg-warm-nude text-espresso hover:bg-gold hover:text-white';
     const activeTabClass = 'port-tab active-tab px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all bg-espresso text-cream';
 
+    const galleryMotionPreference = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    const filterAnimations =
+        new Map<HTMLElement, Animation>();
+
+    let activeCategory = "all";
+
+    function playFilterAnimation(
+        element: HTMLElement,
+        keyframes: Keyframe[]
+    ) {
+        const animation = element.animate(
+            keyframes,
+            {
+                duration: 350,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            }
+        );
+
+        filterAnimations.set(element, animation);
+
+        animation.onfinish = () => {
+            if (
+                filterAnimations.get(element) === animation
+            ) {
+                filterAnimations.delete(element);
+            }
+        };
+    }
+
     tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            const category = tab.dataset.cat ?? 'all';
+        tab.addEventListener("click", () => {
+            const category = tab.dataset.cat ?? "all";
+
+            if (category === activeCategory) return;
+
+            activeCategory = category;
+
+            const firstPositions =
+                new Map<HTMLElement, DOMRect>();
+
+            items.forEach(item => {
+                if (item.getClientRects().length) {
+                    firstPositions.set(
+                        item,
+                        item.getBoundingClientRect()
+                    );
+                }
+            });
+
+            const wasVideoVisible =
+                !!videoGallery?.getClientRects().length;
+
+            filterAnimations.forEach(animation => {
+                animation.cancel();
+            });
+
+            filterAnimations.clear();
+
             tabs.forEach(button => {
                 const active = button === tab;
-                button.className = active ? activeTabClass : inactiveTabClass;
-                button.setAttribute('aria-pressed', String(active));
+
+                button.className = active
+                    ? activeTabClass
+                    : inactiveTabClass;
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
             });
-            if (photoGrid) photoGrid.style.display = category === 'video' ? 'none' : 'grid';
+
+            if (photoGrid) {
+                photoGrid.style.display =
+                    category === "video"
+                        ? "none"
+                        : "grid";
+            }
+
             items.forEach(item => {
-                item.style.display = (category === 'all' || item.dataset.category === category) ? '' : 'none';
+                const visible =
+                    category === "all" ||
+                    item.dataset.category === category;
+
+                item.style.display = visible
+                    ? ""
+                    : "none";
             });
-            if (videoGallery) videoGallery.style.display = (category === 'all' || category === 'video') ? '' : 'none';
+
+            if (videoGallery) {
+                videoGallery.style.display =
+                    category === "all" ||
+                    category === "video"
+                        ? ""
+                        : "none";
+            }
+
+            if (galleryMotionPreference.matches) return;
+
+            if (
+                typeof HTMLElement.prototype.animate !==
+                "function"
+            ) {
+                return;
+            }
+
+            // INVERT + PLAY
+            items.forEach(item => {
+                if (!item.getClientRects().length) return;
+
+                const first = firstPositions.get(item);
+                const last = item.getBoundingClientRect();
+
+                if (
+                    last.bottom < 0 ||
+                    last.top > window.innerHeight + 100
+                ) {
+                    return;
+                }
+
+                if (first) {
+                    const deltaX = first.left - last.left;
+                    const deltaY = first.top - last.top;
+
+                    if (
+                        Math.abs(deltaX) < 1 &&
+                        Math.abs(deltaY) < 1
+                    ) {
+                        return;
+                    }
+
+                    playFilterAnimation(item, [
+                        {
+                            transform:
+                                `translate(${deltaX}px, ${deltaY}px)`,
+                        },
+                        {
+                            transform: "translate(0, 0)",
+                        },
+                    ]);
+                } else {
+                    playFilterAnimation(item, [
+                        {
+                            opacity: 0.35,
+                            transform: "translateY(12px)",
+                        },
+                        {
+                            opacity: 1,
+                            transform: "translateY(0)",
+                        },
+                    ]);
+                }
+            });
+
+            if (
+                videoGallery &&
+                !wasVideoVisible &&
+                videoGallery.getClientRects().length
+            ) {
+                playFilterAnimation(videoGallery, [
+                    {
+                        opacity: 0.5,
+                        transform: "translateY(10px)",
+                    },
+                    {
+                        opacity: 1,
+                        transform: "translateY(0)",
+                    },
+                ]);
+            }
         });
     });
+
+    galleryMotionPreference.addEventListener(
+        "change",
+        () => {
+            if (!galleryMotionPreference.matches) return;
+
+            filterAnimations.forEach(animation => {
+                animation.cancel();
+            });
+
+            filterAnimations.clear();
+        }
+    );
 
     // Foto tetap menggunakan modal lightbox dari app.ts
     items.forEach(item => {
-        item.addEventListener('click', () => {
-            const img = item.dataset.img!;
-            const title = item.dataset.title!;
-            window.dispatchEvent(new CustomEvent('openLightbox', { detail: { img, title } }));
+        function openLightbox() {
+            const img = item.dataset.img;
+            const title = item.dataset.title;
+
+            if (!img || !title) return;
+
+            window.dispatchEvent(
+                new CustomEvent("openLightbox", {
+                    detail: { img, title },
+                })
+            );
+        }
+
+        item.addEventListener("click", openLightbox);
+
+        item.addEventListener("keydown", event => {
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
+                openLightbox();
+            }
         });
     });
 
-    // TikTok iframe hanya dimuat setelah tombol putar diklik
     document.getElementById('tiktok')?.addEventListener('click', (event) => {
         const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.tiktok-play');
         if (!button) return;
@@ -225,8 +432,6 @@ const portfolioItems = [
         frame.replaceChildren(iframe);
     });
 
-    // Sinkronisasi feed dari public/tiktok-latest.json (jika tersedia).
-    // Tidak menampilkan pesan status/kosong ketika feed belum tersedia.
     type RecentVideo = { id: string; title?: string };
     const videoContainer = document.getElementById('portfolio-videos');
     const profile = 'https://www.tiktok.com/@auliaas_makeup';
