@@ -54,62 +54,294 @@
         </div>
 
         <!-- Mobile Hamburger Button -->
-        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 text-espresso focus:outline-none">
-            <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+        <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="md:hidden p-2 text-espresso focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-lg"
+        >
+            <i
+                class="fa-solid fa-bars text-xl"
+                id="menu-icon"
+                aria-hidden="true"
+            ></i>
         </button>
     </div>
 
     <!-- Mobile Drawer Menu -->
-    <div id="mobile-menu"
-        class="hidden md:hidden bg-cream/95 backdrop-blur-md border-b border-warm-nude px-6 py-6 space-y-4">
-        <a href="#about" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Tentang Kami</a>
-        <a href="#portfolio" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Portofolio</a>
-        <a href="#pricing" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Daftar Harga Service</a>
-        <a href="#terms" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Syarat & Ketentuan</a>
-        <a href="#testimonials" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Ulasan Client</a>
-        <button id="mobile-admin-btn"
-            class="w-full text-left text-sm font-semibold text-gold py-2 border-t border-warm-nude flex items-center gap-2">
-            <i class="fa-solid fa-lock"></i> Login Admin Moderasi
-        </button>
-        <a href="https://wa.me/62895361272040?text=Halo%20AULIAAS_MAKEUP,%20saya%20ingin%20booking%20layanan."
-            target="_blank" rel="noopener"
-            class="w-full bg-gold text-white text-center py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md">
-            <i class="fa-brands fa-whatsapp"></i> Chat WhatsApp Sekarang
-        </a>
+            <div
+        id="mobile-menu"
+        class="mobile-menu-panel md:hidden"
+        inert
+    >
+        <div class="mobile-menu-inner">
+            <div class="bg-cream/95 backdrop-blur-md border-b border-warm-nude px-6 py-6 space-y-4">
+                <a href="#about" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Tentang Kami</a>
+                <a href="#portfolio" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Portofolio</a>
+                <a href="#pricing" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Daftar Harga Service</a>
+                <a href="#terms" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Syarat & Ketentuan</a>
+                <a href="#testimonials" class="mobile-nav-link block text-sm font-semibold text-espresso py-1">Ulasan Client</a>
+                <button id="mobile-admin-btn"
+                    class="w-full text-left text-sm font-semibold text-gold py-2 border-t border-warm-nude flex items-center gap-2">
+                    <i class="fa-solid fa-lock"></i> Login Admin Moderasi
+                </button>
+                <a href="https://wa.me/62895361272040?text=Halo%20AULIAAS_MAKEUP,%20saya%20ingin%20booking%20layanan."
+                    target="_blank" rel="noopener"
+                    class="w-full bg-gold text-white text-center py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp"></i> Chat WhatsApp Sekarang
+                </a>
+            </div>
+        </div>
     </div>
 </header>
 
-<script>
-    // Mobile menu toggle
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const menuIcon = document.getElementById('menu-icon');
+<style>
+    /* ========================================
+       1. DESKTOP NAVIGATION MICRO-INTERACTION
+    ======================================== */
 
-    function toggleMobileMenu() {
-        mobileMenu?.classList.toggle('hidden');
-        if (menuIcon) {
-            menuIcon.className = mobileMenu?.classList.contains('hidden')
-                ? 'fa-solid fa-bars text-xl'
-                : 'fa-solid fa-xmark text-xl';
+    nav a {
+        position: relative;
+    }
+
+    nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -5px;
+        width: 100%;
+        height: 1px;
+
+        background-color: var(--color-gold, #C5A059);
+
+        transform: scaleX(0);
+        transform-origin: left;
+
+        transition: transform
+            var(--motion-normal, 280ms)
+            var(--motion-ease, ease-out);
+    }
+
+    nav a:focus-visible::after {
+        transform: scaleX(1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        nav a:hover::after {
+            transform: scaleX(1);
         }
     }
 
-    mobileMenuBtn?.addEventListener('click', toggleMobileMenu);
+    /* ========================================
+       2. MOBILE MENU PANEL
+    ======================================== */
 
-    // Close mobile menu on nav link click
-    document.querySelectorAll('.mobile-nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            mobileMenu?.classList.add('hidden');
-            if (menuIcon) menuIcon.className = 'fa-solid fa-bars text-xl';
+    .mobile-menu-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            grid-template-rows
+                var(--motion-normal, 280ms)
+                var(--motion-ease, ease-out),
+            opacity var(--motion-normal, 280ms) ease,
+            visibility 0s var(--motion-normal, 280ms);
+    }
+
+    .mobile-menu-inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .mobile-menu-panel.is-open {
+        grid-template-rows: 1fr;
+
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+
+        transition-delay: 0s;
+    }
+
+    /* ========================================
+       3. MOBILE NAV LINKS
+    ======================================== */
+
+    .mobile-nav-link {
+        opacity: 0;
+        translate: 0 -6px;
+
+        transition:
+            opacity 220ms ease,
+            translate 220ms var(--motion-ease, ease-out);
+    }
+
+    .mobile-menu-panel.is-open .mobile-nav-link {
+        opacity: 1;
+        translate: 0 0;
+    }
+
+    .mobile-menu-panel.is-open .mobile-nav-link:nth-child(1) {
+        transition-delay: 30ms;
+    }
+
+    .mobile-menu-panel.is-open .mobile-nav-link:nth-child(2) {
+        transition-delay: 60ms;
+    }
+
+    .mobile-menu-panel.is-open .mobile-nav-link:nth-child(3) {
+        transition-delay: 90ms;
+    }
+
+    .mobile-menu-panel.is-open .mobile-nav-link:nth-child(4) {
+        transition-delay: 120ms;
+    }
+
+    .mobile-menu-panel.is-open .mobile-nav-link:nth-child(5) {
+        transition-delay: 150ms;
+    }
+
+    /* Pastikan menu mobile tidak muncul di desktop. */
+    @media (min-width: 768px) {
+        .mobile-menu-panel {
+            display: none;
+        }
+    }
+
+    /* ========================================
+       4. REDUCED MOTION
+    ======================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+        .mobile-menu-panel,
+        .mobile-nav-link,
+        nav a::after {
+            transition: none !important;
+        }
+    }
+</style>
+
+<script>
+    /* ========================================
+       1. MOBILE MENU ELEMENTS
+    ======================================== */
+
+    const mobileMenuBtn = document.getElementById(
+        "mobile-menu-btn"
+    );
+
+    const mobileMenu = document.getElementById(
+        "mobile-menu"
+    );
+
+    const menuIcon = document.getElementById(
+        "menu-icon"
+    );
+
+    let isMenuOpen = false;
+
+    /* ========================================
+       2. MENU CONTROLLER
+    ======================================== */
+
+    function setMobileMenu(open: boolean) {
+        if (!mobileMenu || !mobileMenuBtn) return;
+
+        isMenuOpen = open;
+
+        mobileMenu.classList.toggle("is-open", open);
+
+        mobileMenu.inert = !open;
+
+        mobileMenuBtn.setAttribute(
+            "aria-expanded",
+            String(open)
+        );
+
+        mobileMenuBtn.setAttribute(
+            "aria-label",
+            open
+                ? "Tutup menu navigasi"
+                : "Buka menu navigasi"
+        );
+
+        if (menuIcon) {
+            menuIcon.className = open
+                ? "fa-solid fa-xmark text-xl"
+                : "fa-solid fa-bars text-xl";
+        }
+    }
+
+    /* ========================================
+       3. HAMBURGER TOGGLE
+    ======================================== */
+
+    mobileMenuBtn?.addEventListener("click", () => {
+        setMobileMenu(!isMenuOpen);
+    });
+
+    /* ========================================
+       4. CLOSE ON NAVIGATION
+    ======================================== */
+
+    document.querySelectorAll(".mobile-nav-link")
+        .forEach((link) => {
+            link.addEventListener("click", () => {
+                setMobileMenu(false);
+            });
         });
+
+    /* ========================================
+       5. ESCAPE KEY
+    ======================================== */
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isMenuOpen) {
+            setMobileMenu(false);
+            mobileMenuBtn?.focus();
+        }
     });
 
-    // Admin buttons (dispatches event that app.js listens to)
-    document.getElementById('nav-admin-btn')?.addEventListener('click', () => {
-        window.dispatchEvent(new CustomEvent('openAdminLogin'));
+    /* ========================================
+       6. RESPONSIVE VIEWPORT
+    ======================================== */
+
+    const desktopMedia = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    desktopMedia.addEventListener("change", (event) => {
+        if (event.matches) {
+            setMobileMenu(false);
+        }
     });
-    document.getElementById('mobile-admin-btn')?.addEventListener('click', () => {
-        toggleMobileMenu();
-        window.dispatchEvent(new CustomEvent('openAdminLogin'));
-    });
+
+    /* ========================================
+       7. EXISTING ADMIN FUNCTION
+    ======================================== */
+
+    document.getElementById("nav-admin-btn")
+        ?.addEventListener("click", () => {
+            window.dispatchEvent(
+                new CustomEvent("openAdminLogin")
+            );
+        });
+
+    document.getElementById("mobile-admin-btn")
+        ?.addEventListener("click", () => {
+            setMobileMenu(false);
+
+            window.dispatchEvent(
+                new CustomEvent("openAdminLogin")
+            );
+        });
+
+    // Initial state
+    setMobileMenu(false);
 </script>
