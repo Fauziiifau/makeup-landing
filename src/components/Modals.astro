@@ -2,17 +2,40 @@
 // Modals.astro — All modal overlays: Lightbox, Review, Admin Login, Admin Dashboard, Calculator, Edit Testimonial, Toast
 ---
 
-<!-- Lightbox Modal -->
-<div id="lightbox-modal" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
-    <div class="max-w-3xl w-full bg-transparent relative flex flex-col items-center">
-        <button id="close-lightbox-btn" class="absolute -top-10 right-0 text-white text-2xl hover:text-gold">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-        <img id="lightbox-img" src="" alt="Portfolio Large"
-            class="max-h-[80vh] w-auto rounded-2xl object-contain shadow-2xl">
-        <p id="lightbox-caption" class="text-white text-xs sm:text-sm font-serif mt-3 text-center"></p>
+
+<!-- Premium Lightbox Modal -->
+<dialog
+    id="lightbox-modal"
+    aria-label="Foto Portofolio Makeup"
+    class="m-auto w-[calc(100%-2rem)] max-w-3xl max-h-[95dvh] overflow-auto bg-transparent border-0 p-4 text-white"
+>
+    <div
+        id="lightbox-content"
+        class="relative flex flex-col items-center"
+    >
+        <div class="w-full flex justify-end mb-3">
+            <button
+                id="close-lightbox-btn"
+                type="button"
+                aria-label="Tutup foto"
+                class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center"
+            >
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <img
+            id="lightbox-img"
+            alt="Foto hasil makeup"
+            class="max-h-[75dvh] max-w-full w-auto rounded-2xl object-contain shadow-2xl"
+        />
+
+        <p
+            id="lightbox-caption"
+            class="text-white text-xs sm:text-sm font-serif mt-4 text-center"
+        ></p>
     </div>
-</div>
+</dialog>
 
 <!-- Review Submission Modal -->
 <div id="review-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-3 sm:p-4">
@@ -282,3 +305,13 @@
 
 <!-- Toast Notification Container -->
 <div id="toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-2"></div>
+
+<style>
+    #lightbox-modal::backdrop {
+        background: rgba(20, 15, 13, 0.92);
+    }
+
+    #lightbox-modal:focus {
+        outline: none;
+    }
+</style>
