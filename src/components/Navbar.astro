@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import logoMark from "../assets/brand/logo-mark.png";
+
 // Navbar.astro — Sticky glassmorphic navigation with mobile drawer
 ---
 
@@ -9,17 +12,29 @@
     >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
         <!-- Brand Logo -->
-        <a href="#" class="flex items-center gap-2.5 group">
-            <div
-                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-warm-nude border border-gold flex items-center justify-center text-gold font-serif font-bold text-base sm:text-lg group-hover:scale-105 transition-transform">
-                A
-            </div>
+        <a
+            href="#"
+            aria-label="AULIAAS_MAKEUP - Beranda"
+            class="flex items-center gap-2.5 group shrink-0"
+        >
+            <Image
+                src={logoMark}
+                alt=""
+                width={64}
+                height={64}
+                format="webp"
+                class="w-11 h-11 sm:w-14 sm:h-14 object-contain rounded-lg shrink-0 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
+                loading="eager"
+            />
+
             <div class="flex flex-col">
-                <span
-                    class="font-serif text-lg sm:text-2xl font-bold tracking-wider text-espresso">AULIAAS_MAKEUP</span>
-                <span
-                    class="text-[9px] sm:text-[10px] tracking-widest text-muted-brown uppercase font-medium">Professional
-                    Beauty Artist</span>
+                <span class="font-serif text-base sm:text-xl lg:text-2xl font-bold tracking-wide text-espresso">
+                    AULIAAS_MAKEUP
+                </span>
+
+                <span class="text-[8px] sm:text-[10px] tracking-widest text-muted-brown uppercase font-medium">
+                    Professional Beauty Artist
+                </span>
             </div>
         </a>
 
