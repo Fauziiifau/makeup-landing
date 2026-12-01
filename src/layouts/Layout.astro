@@ -34,6 +34,36 @@ const {
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="canonical" href="https://www.auliaasmakeup.store/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://www.auliaasmakeup.store/" />
+    <meta property="og:site_name" content="AULIAAS_MAKEUP" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "AULIAAS_MAKEUP",
+        "url": "https://www.auliaasmakeup.store/",
+        "telephone": "+62895361272040",
+        "description": "Jasa Makeup Artist (MUA) di Tangerang dan Citra Raya untuk wisuda, tunangan, prewedding, bridesmaid, kondangan, dan akad wedding intimate.",
+        "areaServed": [
+        "Tangerang",
+        "Citra Raya"
+        ],
+        "sameAs": [
+        "https://www.tiktok.com/@auliaas_makeup"
+        ]
+    })}
+    ></script>
 </head>
 
 <body class="antialiased selection:bg-blush selection:text-espresso pb-16 sm:pb-0">

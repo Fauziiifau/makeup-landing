@@ -16,7 +16,8 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.3.2",
-    "firebase": "^12.19.0"
+    "firebase": "^12.19.0",
+    "motion": "^14.14.0"
   },
   "allowScripts": {
     "esbuild": true
